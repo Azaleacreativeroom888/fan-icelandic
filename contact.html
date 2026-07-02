@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hafa Samband — Norðurljós Manga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ice: #e8f0f5;
+      --midnight: #0d1b2a;
+      --aurora-green: #4ecdc4;
+      --aurora-violet: #7b6fa0;
+      --aurora-pink: #c47aa3;
+      --border: rgba(232,240,245,0.08);
+      --card-bg: rgba(232,240,245,0.03);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--midnight);
+      color: var(--ice);
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    .cursor {
+      width: 10px; height: 10px;
+      background: var(--aurora-green); border-radius: 50%;
+      position: fixed; pointer-events: none; z-index: 9999;
+      transition: transform 0.15s ease, background 0.3s ease;
+      mix-blend-mode: screen;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(78,205,196,0.4); border-radius: 50%;
+      position: fixed; pointer-events: none; z-index: 9998;
+      transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+    }
+
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: radial-gradient(ellipse at 15% 0%, rgba(78,205,196,0.05) 0%, transparent 55%),
+                  radial-gradient(ellipse at 85% 100%, rgba(123,111,160,0.05) 0%, transparent 55%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 28px 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      background: rgba(13,27,42,0.6);
+    }
+    .logo {
+      font-size: 1.3rem; font-weight: 600; letter-spacing: 0.04em;
+      color: var(--ice); text-decoration: none;
+    }
+    .logo span { color: var(--aurora-green); font-style: italic; }
+    .nav-links { display: flex; gap: 48px; list-style: none; }
+    .nav-links a {
+      font-size: 0.9rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(232,240,245,0.55); text-decoration: none; transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px; background: var(--aurora-green); transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--ice); }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+    .nav-links a.active { color: var(--ice); }
+
+    /* PAGE HEADER */
+    .page-header {
+      position: relative; z-index: 10;
+      padding: 160px 56px 64px;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 6vw, 5rem); font-weight: 700;
+      letter-spacing: -0.02em; line-height: 1; margin-bottom: 10px;
+    }
+    .page-header p {
+      font-size: 1.1rem; font-style: italic; color: rgba(232,240,245,0.4);
+    }
+
+    /* MAIN */
+    main {
+      position: relative; z-index: 10;
+      max-width: 860px; margin: 0 auto;
+      padding: 72px 56px 120px;
+    }
+
+    /* SECTION LABEL */
+    .section-label {
+      font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--aurora-green);
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 20px; margin-top: 56px;
+    }
+    .section-label:first-child { margin-top: 0; }
+    .section-label::after {
+      content: ''; flex: 1; height: 1px;
+      background: var(--border);
+    }
+
+    /* LINK GRID */
+    .link-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 2px;
+      margin-bottom: 4px;
+    }
+
+    /* LINK CARD */
+    .link-card {
+      display: flex; align-items: center; gap: 16px;
+      text-decoration: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+      transition: background 0.25s ease, border-color 0.25s ease;
+      position: relative; overflow: hidden;
+    }
+    .link-card::before {
+      content: ''; position: absolute;
+      left: 0; top: 0; bottom: 0; width: 2px;
+      background: var(--aurora-green);
+      transform: scaleY(0); transition: transform 0.3s ease;
+      transform-origin: bottom;
+    }
+    .link-card:hover { background: rgba(232,240,245,0.06); border-color: rgba(232,240,245,0.15); }
+    .link-card:hover::before { transform: scaleY(1); }
+
+    .link-icon {
+      font-size: 1.3rem; flex-shrink: 0;
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border);
+      color: rgba(232,240,245,0.5);
+    }
+    .link-text { flex: 1; min-width: 0; }
+    .link-name {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem; font-weight: 400;
+      color: var(--ice); margin-bottom: 2px;
+    }
+    .link-desc {
+      display: block; font-size: 0.82rem;
+      font-style: italic; color: rgba(232,240,245,0.38);
+    }
+    .link-arrow {
+      font-size: 1rem; color: rgba(232,240,245,0.25); flex-shrink: 0;
+      transition: transform 0.25s ease, color 0.25s ease;
+    }
+    .link-card:hover .link-arrow { transform: translateX(4px); color: var(--aurora-green); }
+
+    /* FORM */
+    .form-wrap {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      padding: 48px 52px;
+      margin-top: 4px;
+    }
+    .form-intro {
+      font-size: 1rem; line-height: 1.85;
+      color: rgba(232,240,245,0.55); margin-bottom: 36px;
+    }
+
+    .form-success {
+      border: 1px solid rgba(78,205,196,0.3);
+      background: rgba(78,205,196,0.05);
+      padding: 20px 24px; margin-bottom: 28px;
+      color: var(--aurora-green);
+      font-size: 1rem; letter-spacing: 0.05em;
+      display: none;
+    }
+    .form-error-global {
+      border: 1px solid rgba(196,122,163,0.3);
+      background: rgba(196,122,163,0.05);
+      padding: 16px 20px; margin-bottom: 20px;
+      color: var(--aurora-pink); font-size: 0.9rem;
+      display: none;
+    }
+
+    .form-group { margin-bottom: 24px; }
+    .form-label {
+      display: block;
+      font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(232,240,245,0.4); margin-bottom: 10px;
+    }
+    .required { color: var(--aurora-pink); }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      background: rgba(232,240,245,0.04);
+      border: 1px solid var(--border);
+      color: var(--ice);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem; font-weight: 300;
+      padding: 12px 16px;
+      transition: border-color 0.25s ease, background 0.25s ease;
+      outline: none;
+      appearance: none;
+    }
+    .form-input::placeholder, .form-textarea::placeholder {
+      color: rgba(232,240,245,0.2);
+      font-style: italic;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: rgba(78,205,196,0.4);
+      background: rgba(78,205,196,0.03);
+    }
+    .form-textarea { resize: vertical; min-height: 150px; }
+
+    .field-error {
+      display: block; font-size: 0.78rem;
+      color: var(--aurora-pink); margin-top: 6px;
+      font-style: italic;
+    }
+
+    .form-submit {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.9rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--midnight); background: var(--aurora-green);
+      border: none; padding: 14px 40px;
+      cursor: none; margin-top: 8px;
+      transition: background 0.3s ease, opacity 0.3s ease;
+      position: relative; overflow: hidden;
+    }
+    .form-submit::before {
+      content: ''; position: absolute; inset: 0;
+      background: #c5dce8; transform: translateX(-100%);
+      transition: transform 0.4s ease;
+    }
+    .form-submit:hover::before { transform: translateX(0); }
+    .form-submit span { position: relative; z-index: 1; }
+    .form-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+    .form-submit:disabled::before { display: none; }
+
+    /* AI NOTICE */
+    .ai-notice {
+      margin-top: 56px;
+      border-top: 1px solid var(--border);
+      padding-top: 28px;
+      font-size: 0.82rem; line-height: 1.75;
+      color: rgba(232,240,245,0.25);
+      font-style: italic;
+    }
+
+    /* FOOTER */
+    footer {
+      position: relative; z-index: 10;
+      border-top: 1px solid var(--border);
+      padding: 40px 56px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-logo { font-size: 1rem; font-weight: 600; color: rgba(232,240,245,0.35); }
+    .footer-logo span { color: var(--aurora-green); font-style: italic; }
+    .footer-nav { display: flex; gap: 28px; list-style: none; }
+    .footer-nav a {
+      font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: rgba(232,240,245,0.25); text-decoration: none; transition: color 0.3s;
+    }
+    .footer-nav a:hover { color: rgba(232,240,245,0.6); }
+    .footer-copy { font-size: 0.72rem; color: rgba(232,240,245,0.18); }
+
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 768px) {
+      nav { padding: 20px 24px; }
+      .nav-links { display: none; }
+      .page-header { padding: 120px 24px 48px; }
+      main { padding: 48px 24px 80px; }
+      .form-wrap { padding: 32px 24px; }
+      .link-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 16px; text-align: center; padding: 32px 24px; }
+      .footer-nav { flex-wrap: wrap; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <nav>
+    <a href="index.html" class="logo">Norðurljós <span>Manga</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Heim</a></li>
+      <li><a href="translation.html">Þýðingaskrá</a></li>
+      <li><a href="blog.html">Blogg</a></li>
+      <li><a href="gallery.html">Gallerí</a></li>
+      <li><a href="contact.html" class="active">Hafa Samband</a></li>
+    </ul>
+  </nav>
+
+  <header class="page-header">
+    <h1>Hafa Samband</h1>
+    <p>Tenglar og skilaboð</p>
+  </header>
+
+  <main>
+
+    <!-- Manga & Illustration -->
+    <p class="section-label reveal">Manga og myndskreytingar</p>
+    <div class="link-grid reveal">
+      <a class="link-card" href="https://rookie.shonenjump.com/users/14728546961183734555" target="_blank" rel="noopener">
+        <div class="link-icon">📚</div>
+        <div class="link-text">
+          <span class="link-name">Jump Rookie</span>
+          <span class="link-desc">Frummynd manga</span>
+        </div>
+        <span class="link-arrow">›</span>
+      </a>
+      <a class="link-card" href="https://daysneo.com/author/Sam333333Sam/" target="_blank" rel="noopener">
+        <div class="link-icon">🌙</div>
+        <div class="link-text">
+          <span class="link-name">DaysNEO</span>
+          <span class="link-desc">Manga útgáfuvettvangur</span>
+        </div>
+        <span class="link-arrow">›</span>
+      </a>
+      <a class="link-card" href="https://www.pixiv.net/users/105728284" target="_blank" rel="noopener">
+        <div class="link-icon">🎨</div>
+        <div class="link-text">
+          <span class="link-name">Pixiv</span>
+          <span class="link-desc">Aðdáendalist og myndskreytingar</span>
+        </div>
+        <span class="link-arrow">›</span>
+      </a>
+    </div>
+
+    <!-- Social -->
+    <p class="section-label reveal">Samfélagsmiðlar og annað</p>
+    <div class="link-grid reveal">
+      <a class="link-card" href="https://bsky.app/profile/azaleaazalea88.bsky.social" target="_blank" rel="noopener">
+        <div class="link-icon">🦋</div>
+        <div class="link-text">
+          <span class="link-name">Bluesky</span>
+          <span class="link-desc">Uppfærslur og tilkynningar</span>
+        </div>
+        <span class="link-arrow">›</span>
+      </a>
+      <a class="link-card" href="https://kakuyomu.jp/users/azalea_azalea72" target="_blank" rel="noopener">
+        <div class="link-icon">✒️</div>
+        <div class="link-text">
+          <span class="link-name">Kakuyomu</span>
+          <span class="link-desc">Skáldskapur og ritun</span>
+        </div>
+        <span class="link-arrow">›</span>
+      </a>
+      <a class="link-card" href="https://www.youtube.com/@LilyPopins0512" target="_blank" rel="noopener">
+        <div class="link-icon">🎬</div>
+        <div class="link-text">
+          <span class="link-name">YouTube — リリポピ</span>
+          <span class="link-desc">Myndbandsrás</span>
+        </div>
+        <span class="link-arrow">›</span>
+      </a>
+    </div>
+
+    <!-- Other sites -->
+    <p class="section-label reveal">Aðrar vefsíður</p>
+    <div class="link-grid reveal">
+      <a class="link-card" href="https://azaleacreativeroom888.github.io" target="_blank" rel="noopener">
+        <div class="link-icon">🌸</div>
+        <div class="link-text">
+          <span class="link-name">Azalea Creative Room</span>
+          <span class="link-desc">Aðalvefsíða</span>
+        </div>
+        <span class="link-arrow">›</span>
+      </a>
+      <a class="link-card" href="https://azaleacreativeroom888.github.io/storyreviewazalea/" target="_blank" rel="noopener">
+        <div class="link-icon">📖</div>
+        <div class="link-text">
+          <span class="link-name">Story Review</span>
+          <span class="link-desc">Bækur, anime, leikir og kvikmyndir</span>
+        </div>
+        <span class="link-arrow">›</span>
+      </a>
+      <a class="link-card" href="https://azaleacreativeroom888.github.io/fan-watercolor/" target="_blank" rel="noopener">
+        <div class="link-icon">☁️</div>
+        <div class="link-text">
+          <span class="link-name">Watercolor Site</span>
+          <span class="link-desc">Vatnslitamálverk gallerí</span>
+        </div>
+        <span class="link-arrow">›</span>
+      </a>
+    </div>
+
+    <!-- Contact form -->
+    <p class="section-label reveal">Senda skilaboð</p>
+    <div class="form-wrap reveal">
+      <p class="form-intro">
+        Spurningar, ábendingar eða viltu bara heilsa? Sendu skilaboð hér að neðan.<br>
+        Ég svara með tölvupósti eins fljótt og ég get.
+      </p>
+
+      <div data-fs-success class="form-success">
+        Skilaboðin eru send — takk kærlega!
+      </div>
+      <div data-fs-error class="form-error-global"></div>
+
+      <form id="contact-form" action="https://formspree.io/f/maqvpvoz" method="POST">
+
+        <div class="form-group">
+          <label class="form-label" for="name">Nafn</label>
+          <input class="form-input" type="text" id="name" name="name" placeholder="Nafnið þitt" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Tölvupóstur <span class="required">*</span></label>
+          <input class="form-input" type="email" id="email" name="email" data-fs-field placeholder="nafn@postur.is" required>
+          <span data-fs-error="email" class="field-error"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="message">Skilaboð <span class="required">*</span></label>
+          <textarea class="form-textarea" id="message" name="message" data-fs-field placeholder="Skrifaðu skilaboðin þín hér…" rows="6" required></textarea>
+          <span data-fs-error="message" class="field-error"></span>
+        </div>
+
+        <button class="form-submit" type="submit" data-fs-submit-btn>
+          <span>Senda</span>
+        </button>
+
+      </form>
+    </div>
+
+    <p class="ai-notice">
+      Vinsamlegast notið ekki myndir, texta eða verk á þessari síðu til að þjálfa gervigreind, til afritsunar, óleyfilegrar dreifingar eða annars konar endurnotkunar.
+    </p>
+
+  </main>
+
+  <footer>
+    <div class="footer-logo">Norðurljós <span>Manga</span></div>
+    <ul class="footer-nav">
+      <li><a href="index.html">Heim</a></li>
+      <li><a href="translation.html">Þýðingaskrá</a></li>
+      <li><a href="blog.html">Blogg</a></li>
+      <li><a href="gallery.html">Gallerí</a></li>
+      <li><a href="contact.html">Hafa Samband</a></li>
+    </ul>
+    <p class="footer-copy">© 2025 Norðurljós Manga</p>
+  </footer>
+
+  <script>
+    // Cursor
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove', e => {
+      mx=e.clientX; my=e.clientY;
+      cursor.style.left=mx-5+'px'; cursor.style.top=my-5+'px';
+    });
+    (function animateRing(){
+      rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+      ring.style.left=rx-18+'px'; ring.style.top=ry-18+'px';
+      requestAnimationFrame(animateRing);
+    })();
+    document.querySelectorAll('a,button,.link-card').forEach(el=>{
+      el.addEventListener('mouseenter',()=>{ cursor.style.transform='scale(2)'; cursor.style.background='#7b6fa0'; ring.style.width='52px'; ring.style.height='52px'; ring.style.borderColor='rgba(123,111,160,0.35)'; });
+      el.addEventListener('mouseleave',()=>{ cursor.style.transform='scale(1)'; cursor.style.background='#4ecdc4'; ring.style.width='36px'; ring.style.height='36px'; ring.style.borderColor='rgba(78,205,196,0.4)'; });
+    });
+
+    // Reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80);
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+
+  <script>
+    window.formspree = window.formspree || function(){ (formspree.q = formspree.q || []).push(arguments); };
+    formspree('initForm', { formElement: '#contact-form', formId: 'maqvpvoz' });
+  </script>
+  <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
+
+</body>
+</html>
