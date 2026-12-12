@@ -12,12 +12,12 @@
     :root {
       --ice: #e8f0f5;
       --midnight: #0d1b2a;
-      --deep: #08121e;
       --aurora-green: #4ecdc4;
       --aurora-violet: #7b6fa0;
       --aurora-pink: #c47aa3;
-      --card-bg: rgba(232,240,245,0.04);
       --border: rgba(232,240,245,0.08);
+      --card-bg: rgba(232,240,245,0.03);
+      --card-hover: rgba(232,240,245,0.055);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -96,94 +96,148 @@
       font-size: 1.1rem; font-style: italic; color: rgba(232,240,245,0.4);
     }
 
-    /* FILTER */
-    .filter-bar {
+    /* LAYOUT */
+    .layout {
       position: relative; z-index: 10;
-      padding: 28px 56px;
-      display: flex; gap: 6px; flex-wrap: wrap;
-      border-bottom: 1px solid var(--border);
-    }
-    .filter-btn {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 0.82rem; letter-spacing: 0.15em; text-transform: uppercase;
-      color: rgba(232,240,245,0.45);
-      background: transparent;
-      border: 1px solid rgba(232,240,245,0.1);
-      padding: 7px 20px; cursor: none;
-      transition: all 0.25s ease;
-    }
-    .filter-btn:hover { color: var(--ice); border-color: rgba(232,240,245,0.3); }
-    .filter-btn.active {
-      color: var(--midnight); background: var(--aurora-green);
-      border-color: var(--aurora-green);
-    }
-
-    /* MAIN */
-    main {
-      position: relative; z-index: 10;
-      max-width: 820px;
-      margin: 0 auto;
+      max-width: 1060px; margin: 0 auto;
       padding: 64px 56px 120px;
-      display: flex; flex-direction: column; gap: 3px;
+      display: flex; gap: 40px; align-items: flex-start;
     }
+    .main-col { flex: 3; min-width: 0; }
+    .sidebar-col { flex: 1; min-width: 180px; }
 
-    /* ENTRY CARD */
-    .entry-card {
+    /* SIDEBAR */
+    .sidebar-block {
       background: var(--card-bg);
       border: 1px solid var(--border);
-      overflow: hidden;
-      opacity: 0; transform: translateY(20px);
-      transition: opacity 0.6s ease, transform 0.6s ease, background 0.3s ease;
+      padding: 24px;
+      margin-bottom: 16px;
+      position: sticky; top: 100px;
     }
-    .entry-card.visible { opacity: 1; transform: translateY(0); }
-    .entry-card:hover { background: rgba(232,240,245,0.06); }
-    .entry-card.hidden { display: none; }
-
-    .entry-header {
-      padding: 20px 28px;
+    .sidebar-block h3 {
+      font-size: 0.68rem; letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--aurora-green); margin-bottom: 16px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .sidebar-link {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: rgba(232,240,245,0.5);
+      font-size: 0.88rem; padding: 10px 0;
       border-bottom: 1px solid var(--border);
-      display: flex; align-items: baseline;
-      justify-content: space-between; gap: 16px;
+      transition: color 0.25s, padding-left 0.25s;
     }
-    .entry-header h2 {
-      font-family: 'Playfair Display', serif;
-      font-size: 1.25rem; font-weight: 400; line-height: 1.3;
+    .sidebar-link:last-child { border-bottom: none; }
+    .sidebar-link::before {
+      content: '›'; color: var(--aurora-green);
+      font-size: 1rem; flex-shrink: 0;
     }
-    .entry-tag {
-      font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
-      white-space: nowrap; flex-shrink: 0;
-      color: var(--aurora-green);
-      border: 1px solid rgba(78,205,196,0.3);
-      padding: 4px 12px;
-    }
-    .entry-tag.violet { color: var(--aurora-violet); border-color: rgba(123,111,160,0.3); }
-    .entry-tag.pink   { color: var(--aurora-pink);   border-color: rgba(196,122,163,0.3); }
+    .sidebar-link:hover { color: var(--ice); padding-left: 6px; }
 
-    .entry-body { padding: 0; }
-
-    .entry-section {
-      padding: 18px 28px;
-      border-bottom: 1px solid rgba(232,240,245,0.05);
+    /* NOTE CARD */
+    .note-card {
+      border: 1px solid var(--border);
+      margin-bottom: 3px; overflow: hidden;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
     }
-    .entry-section:last-child { border-bottom: none; }
+    .note-card.visible { opacity: 1; transform: translateY(0); }
 
-    .section-label {
-      font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase;
-      color: rgba(232,240,245,0.3); margin-bottom: 10px;
+    /* CARD HEADER */
+    .note-header {
+      background: rgba(13,27,42,0.8);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 28px;
+      display: flex; align-items: flex-start; gap: 16px;
+    }
+    .note-number {
+      background: var(--aurora-green); color: var(--midnight);
+      font-family: 'Playfair Display', serif; font-weight: 700; font-size: 0.78rem;
+      width: 28px; height: 28px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .note-number.star { background: var(--aurora-violet); color: var(--ice); }
+    .note-orig {
+      font-size: 1.05rem; font-style: italic; line-height: 1.6;
+    }
+    .note-orig small {
+      display: block; font-size: 0.72rem; font-style: normal;
+      color: rgba(232,240,245,0.35); margin-top: 4px;
+      letter-spacing: 0.15em; text-transform: uppercase;
     }
 
-    .entry-section p {
-      font-size: 1rem; line-height: 1.85; color: rgba(232,240,245,0.72);
+    /* TRANSLATION BAND */
+    .note-translation {
+      background: rgba(78,205,196,0.08);
+      border-top: 1px solid rgba(78,205,196,0.12);
+      border-bottom: 1px solid rgba(78,205,196,0.12);
+      padding: 14px 28px 14px 56px;
+      font-size: 1rem; font-style: italic; line-height: 1.65;
+      color: rgba(232,240,245,0.85);
+      position: relative;
     }
-    .entry-section p + p { margin-top: 0.6em; }
-    .entry-section strong { color: var(--aurora-green); font-weight: 400; }
+    .note-translation::before {
+      content: '→';
+      position: absolute; left: 28px; top: 50%; transform: translateY(-50%);
+      color: var(--aurora-green); font-style: normal; font-size: 0.9rem;
+    }
 
-    .entry-section.memo {
-      background: rgba(78,205,196,0.03);
-      border-left: 2px solid rgba(78,205,196,0.2);
+    /* TOGGLE BUTTON */
+    .toggle-btn {
+      background: none; border: none; color: rgba(232,240,245,0.45);
+      cursor: none; font-family: 'Cormorant Garamond', serif;
+      font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 12px 28px; width: 100%; text-align: left;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+      transition: background 0.2s, color 0.2s;
     }
-    .entry-section.memo .section-label { color: var(--aurora-green); }
-    .entry-section.memo p { font-size: 0.92rem; color: rgba(232,240,245,0.55); }
+    .toggle-btn:hover { background: var(--card-hover); color: var(--ice); }
+    .toggle-btn .arrow { margin-left: auto; font-style: normal; font-size: 0.7rem; }
+
+    /* BREAKDOWN BODY */
+    .note-body { display: none; padding: 24px 28px; background: var(--card-bg); }
+    .note-body.open { display: block; }
+
+    .breakdown-title {
+      font-size: 0.68rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--aurora-violet); margin-bottom: 16px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+
+    /* WORD ROW */
+    .word-row {
+      display: grid; grid-template-columns: 200px 1fr;
+      gap: 6px 24px; margin-bottom: 14px; align-items: start;
+    }
+    .word-row + .word-row {
+      border-top: 1px solid var(--border); padding-top: 14px;
+    }
+    .word-term {
+      font-family: 'Playfair Display', serif; font-weight: 400;
+      font-size: 0.98rem; color: var(--aurora-green); line-height: 1.5; padding-top: 2px;
+    }
+    .word-desc {
+      font-size: 0.92rem; line-height: 1.8; color: rgba(232,240,245,0.62);
+    }
+    .word-desc em { color: rgba(232,240,245,0.4); font-style: italic; font-size: 0.85rem; }
+    .tag {
+      display: inline-block; font-size: 0.65rem; letter-spacing: 0.15em;
+      text-transform: uppercase; border: 1px solid; padding: 1px 8px;
+      margin-left: 6px; vertical-align: middle;
+    }
+    .tag-green  { color: var(--aurora-green);  border-color: rgba(78,205,196,0.3); }
+    .tag-violet { color: var(--aurora-violet); border-color: rgba(123,111,160,0.3); }
+    .tag-pink   { color: var(--aurora-pink);   border-color: rgba(196,122,163,0.3); }
+
+    /* MEMO BAND */
+    .note-memo {
+      margin-top: 20px; padding: 14px 18px;
+      border-left: 2px solid rgba(78,205,196,0.25);
+      background: rgba(78,205,196,0.04);
+      font-size: 0.88rem; line-height: 1.85;
+      color: rgba(232,240,245,0.5);
+    }
+    .note-memo strong { color: var(--aurora-green); font-weight: 400; }
 
     /* FOOTER */
     footer {
@@ -202,13 +256,14 @@
     .footer-nav a:hover { color: rgba(232,240,245,0.6); }
     .footer-copy { font-size: 0.72rem; color: rgba(232,240,245,0.18); }
 
-    @media (max-width: 768px) {
+    @media (max-width: 900px) {
       nav { padding: 20px 24px; }
       .nav-links { display: none; }
       .page-header { padding: 120px 24px 48px; }
-      .filter-bar { padding: 20px 24px; }
-      main { padding: 40px 24px 80px; }
-      .entry-header { flex-direction: column; gap: 8px; }
+      .layout { flex-direction: column; padding: 40px 24px 80px; }
+      .sidebar-col { width: 100%; }
+      .sidebar-block { position: static; }
+      .word-row { grid-template-columns: 1fr; gap: 4px; }
       footer { flex-direction: column; gap: 16px; text-align: center; padding: 32px 24px; }
       .footer-nav { flex-wrap: wrap; justify-content: center; }
     }
@@ -232,145 +287,249 @@
 
   <header class="page-header">
     <h1>Þýðingaskrá</h1>
-    <p>Orð, setningar og þýðingarval — skráð með athugasemdum</p>
+    <p>Frumtexti → Þýðing + Orðagreining</p>
   </header>
 
-  <div class="filter-bar" id="filterBar">
-    <button class="filter-btn active" data-filter="all">Allt</button>
-    <button class="filter-btn" data-filter="word">Orð</button>
-    <button class="filter-btn" data-filter="translation">Þýðing</button>
-    <button class="filter-btn" data-filter="note">Minnisatriði</button>
-  </div>
+  <div class="layout">
 
-  <main id="entryList">
+    <!-- MAIN -->
+    <div class="main-col">
 
-    <div class="entry-card" data-category="translation">
-      <div class="entry-header">
-        <h2>„Hvernig þýðum við þetta?"</h2>
-        <span class="entry-tag">Þýðing</span>
+      <!-- ★ Skáldskapur -->
+      <div class="note-card">
+        <div class="note-header">
+          <div class="note-number star">★</div>
+          <div class="note-orig">
+            「私の人生は、その瞬間から始まったような気がする。」
+            <small>Bókmenntaþýðing</small>
+          </div>
+        </div>
+        <div class="note-translation">
+          「Mér líður svo að líf mitt hafi hafist í þeim augnabliki.」
+        </div>
+        <button class="toggle-btn" onclick="toggleNote(this)">
+          <span>Orðagreining og athugasemdir</span><span class="arrow">▼</span>
+        </button>
+        <div class="note-body">
+          <div class="breakdown-title">Orðagreining</div>
+          <div class="word-row">
+            <div class="word-term">Mér líður svo</div>
+            <div class="word-desc">
+              「〜のような気がする」<br>
+              <em>líður svo = "það líður mér svo að" の短形</em><br>
+              Líkist enska orðatiltækinu "it seems to me that…"
+            </div>
+          </div>
+          <div class="word-row">
+            <div class="word-term">líf mitt</div>
+            <div class="word-desc">
+              「私の人生」<br>
+              <em>líf = life / mitt = my (þolfall, nefnifall)</em>
+            </div>
+          </div>
+          <div class="word-row">
+            <div class="word-term">hafi hafist</div>
+            <div class="word-desc">
+              「始まった」<span class="tag tag-violet">Viðtenging</span><br>
+              Eftir <em>líður svo</em> þarf viðtengingu (subjunctive).<br>
+              <em>hafi hafist = hafa (viðt.) + hafist (lh.þt.)</em><br>
+              <em>Ekki „hefur hafist" heldur „hafi hafist"</em>
+            </div>
+          </div>
+          <div class="word-row">
+            <div class="word-term">í þeim augnabliki</div>
+            <div class="word-desc">
+              「その瞬間に」<br>
+              <em>í = in / þeim = that (þgf.) / augnabliki = moment (þgf.)</em>
+            </div>
+          </div>
+          <div class="note-memo">
+            Japanska frumtextinn notar「気がする」sem gefur til kynna óvissu og tilfinningu.<br>
+            <strong>Viðtengingarhátturinn</strong> í íslensku fangar þetta mjög vel — hann gefur til kynna að eitthvað sé líklegt en ekki staðfest.
+          </div>
+        </div>
       </div>
-      <div class="entry-body">
-        <div class="entry-section">
-          <div class="section-label">Frumtexti</div>
-          <p>Time. How it passes, from moment to moment. Haven't you ever noticed how some things change when you aren't looking at them?</p>
-        </div>
-        <div class="entry-section">
-          <div class="section-label">Þýðing</div>
-          <p>Tíminn. Hvernig hann líður, frá augnabliki til augnabliks. Hefurðu aldrei tekið eftir því hvernig sumt breytist þegar þú horfir ekki á það?</p>
-        </div>
-        <div class="entry-section memo">
-          <div class="section-label">Athugasemd</div>
-          <p>„moment to moment" — „frá augnabliki til augnabliks" er nákvæmara en „stigi af stigi".<br>
-          Í þessari sögu tákna augnablikin aðskilin tímabil, eins og rammarnir í myndasögunni.<br>
-          <strong>„change"</strong> er ekki þátíð — þetta var kæruleysismistök í fyrstu þýðingu.</p>
-        </div>
-      </div>
-    </div>
 
-    <div class="entry-card" data-category="word">
-      <div class="entry-header">
-        <h2>stigma</h2>
-        <span class="entry-tag violet">Orð</span>
-      </div>
-      <div class="entry-body">
-        <div class="entry-section">
-          <div class="section-label">Merking</div>
-          <p>Neikvæð félagsleg viðhorf gagnvart ákveðnum einkennum eða stöðu — „social stigma" (félagslegt fordæmi).</p>
-          <p>Dæmi: <strong>the stigma around mental illness</strong> — fordæmið sem fylgir geðveikindum.</p>
+      <!-- 1 -->
+      <div class="note-card">
+        <div class="note-header">
+          <div class="note-number">1</div>
+          <div class="note-orig">
+            「よし！河童を捕まえて一攫千金目指すぞ！」
+            <small>Upprunalegur texti / Manga-glugginn</small>
+          </div>
+        </div>
+        <div class="note-translation">
+          「Allt í lagi! Ég mun fanga kappa og verða ríkur á einni nóttu!」
+        </div>
+        <button class="toggle-btn" onclick="toggleNote(this)">
+          <span>Orðagreining og athugasemdir</span><span class="arrow">▼</span>
+        </button>
+        <div class="note-body">
+          <div class="breakdown-title">Orðagreining</div>
+          <div class="word-row">
+            <div class="word-term">Allt í lagi!</div>
+            <div class="word-desc">
+              「よし！」<br>
+              <em>Algeng íslensk upphrópun. Líkist "Alright!" á ensku.</em>
+            </div>
+          </div>
+          <div class="word-row">
+            <div class="word-term">mun fanga</div>
+            <div class="word-desc">
+              「捕まえるぞ」<span class="tag tag-green">Framtíð</span><br>
+              <em>mun + nafnháttur = framtíðartón með ákveðnum vilja</em>
+            </div>
+          </div>
+          <div class="word-row">
+            <div class="word-term">kappa</div>
+            <div class="word-desc">
+              「河童」— japönsk þjóðsagnavera.<br>
+              <em>Haldið sem erlent tökuorð. Má bæta við skýringu: „vatnsvættur úr japönskum þjóðsögum".</em>
+            </div>
+          </div>
+          <div class="word-row">
+            <div class="word-term">á einni nóttu</div>
+            <div class="word-desc">
+              「一攫千金」— „á einni nóttu" (lit. in one night)<br>
+              <em>Náttúrulegasta íslenska hliðstæðan við hugmyndina um skyndilegan auð.</em>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="entry-card" data-category="translation">
-      <div class="entry-header">
-        <h2>„Hvernig þýðum við þetta?" #2</h2>
-        <span class="entry-tag">Þýðing</span>
+      <!-- 2 -->
+      <div class="note-card">
+        <div class="note-header">
+          <div class="note-number">2</div>
+          <div class="note-orig">
+            「借金作ってなにしてるの？」
+            <small>Upprunalegur texti / Manga-glugginn</small>
+          </div>
+        </div>
+        <div class="note-translation">
+          「Þú ert í skuldum — hvað ertu að gera?」
+        </div>
+        <button class="toggle-btn" onclick="toggleNote(this)">
+          <span>Orðagreining og athugasemdir</span><span class="arrow">▼</span>
+        </button>
+        <div class="note-body">
+          <div class="breakdown-title">Orðagreining</div>
+          <div class="word-row">
+            <div class="word-term">Þú ert í skuldum</div>
+            <div class="word-desc">
+              「借金がある」<br>
+              <em>skuldum = skuld (debt) í þágufalli fleirtölu</em><br>
+              <em>„í skuldum" er fastar orðasamsetning = to be in debt</em>
+            </div>
+          </div>
+          <div class="word-row">
+            <div class="word-term">hvað ertu að gera?</div>
+            <div class="word-desc">
+              「なにしてるの？」<span class="tag tag-green">Nútíð stöðuleg</span><br>
+              <em>ertu að + nafnháttur = stöðuleg nútíð (vera að + inf.)</em><br>
+              <em>Samsvarar "what are you doing?" á ensku</em>
+            </div>
+          </div>
+          <div class="note-memo">
+            Japanska upprunalega setningin hefur óformlegan tón (なにしてるの).<br>
+            <strong>„hvað ertu að gera"</strong> með spurningarmarka eftir geddu fangar þetta óformlega og undrandi tón á íslensku.
+          </div>
+        </div>
       </div>
-      <div class="entry-body">
-        <div class="entry-section">
-          <div class="section-label">Frumtexti</div>
-          <p>Solipsistic delusions are frequently merely the initial manifestation of a general insensitivity to legitimacy.</p>
-        </div>
-        <div class="entry-section">
-          <div class="section-label">Þýðing</div>
-          <p>Sjálfshverfa ranghugmyndir eru oft aðeins fyrstu einkenni almennrar óhneigðni til að viðurkenna gildi annarra.</p>
-        </div>
-        <div class="entry-section memo">
-          <div class="section-label">Athugasemd</div>
-          <p>„solipsistic" — <strong>„sjálfshverfur"</strong> er nákvæmara en „eigingjarn" (vísar til heimspekilegrar stöðu um að aðeins eigið meðvitund sé raunveruleg).<br>
-          „initial manifestation" = fyrstu einkenni.<br>
-          „general" — „almenn" var valin að lokum en veldur enn nokkrum efasemdum.</p>
-        </div>
-      </div>
-    </div>
 
-    <div class="entry-card" data-category="word">
-      <div class="entry-header">
-        <h2>pseudo-</h2>
-        <span class="entry-tag violet">Orð</span>
-      </div>
-      <div class="entry-body">
-        <div class="entry-section">
-          <div class="section-label">Merking</div>
-          <p>Forskeytið „pseudo-" þýðir <strong>„skyn-, gervi-, falskur"</strong>.<br>
-          „pseudo-famous" — þekkt að nafni en ekki í raun og veru.<br>
-          „pseudonym" — dulnefni, skálnafn.</p>
+      <!-- 3 -->
+      <div class="note-card">
+        <div class="note-header">
+          <div class="note-number">3</div>
+          <div class="note-orig">
+            「あんたなんか人間じゃない」
+            <small>Upprunalegur texti / Manga-glugginn</small>
+          </div>
+        </div>
+        <div class="note-translation">
+          「Þú ert ekki einu sinni mannlegur.」
+        </div>
+        <button class="toggle-btn" onclick="toggleNote(this)">
+          <span>Orðagreining og athugasemdir</span><span class="arrow">▼</span>
+        </button>
+        <div class="note-body">
+          <div class="breakdown-title">Orðagreining</div>
+          <div class="word-row">
+            <div class="word-term">ekki einu sinni</div>
+            <div class="word-desc">
+              「〜ですらない」<span class="tag tag-pink">Neitun</span><br>
+              <em>ekki = not / einu sinni = even once → "not even"</em><br>
+              Styrkur neitingin sem fangar「なんか」
+            </div>
+          </div>
+          <div class="word-row">
+            <div class="word-term">mannlegur</div>
+            <div class="word-desc">
+              「人間の」<span class="tag tag-violet">Lýsingarorð</span><br>
+              <em>mannlegur = human (adj.) — af „maður" + endingur -legur</em>
+            </div>
+          </div>
+          <div class="note-memo">
+            「あんた」er óformlegt og dálítið niðrandi. Á íslensku er<strong> „Þú"</strong> notað því íslenska hefur ekki jafn skýra stigveldisskil.<br>
+            Styrkurinn kemur í staðinn í gegnum<strong> „ekki einu sinni"</strong>.
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="entry-card" data-category="note">
-      <div class="entry-header">
-        <h2>„Thank you." sem lokaboð</h2>
-        <span class="entry-tag pink">Minnisatriði</span>
-      </div>
-      <div class="entry-body">
-        <div class="entry-section">
-          <div class="section-label">Athugasemd</div>
-          <p>Í bandarískri ensku getur „Thank you." verið kaldhæðnislegt — „þakka þér fyrir að segja mér þetta sem ég vissi nú þegar."</p>
-          <p>Það þjónar oft sem <strong>lokaboð</strong> — merki um að samtalið sé lokið.</p>
-          <p>Í staðinn er „I will try that." eða „You have a point." algengara sem aufúsalegt svar sem sýnir virðingu.</p>
-          <p>Í ensku er <strong>acknowledgement</strong> (viðurkenning) oft mikilvægara en formleg þakkir.</p>
+      <!-- 4 -->
+      <div class="note-card">
+        <div class="note-header">
+          <div class="note-number">4</div>
+          <div class="note-orig">
+            Time. How it passes, from moment to moment. Haven't you ever noticed how some things change when you aren't looking at them?
+            <small>Bókmenntaþýðing (enska → íslenska)</small>
+          </div>
+        </div>
+        <div class="note-translation">
+          Tíminn. Hvernig hann líður, frá augnabliki til augnabliks. Hefurðu aldrei tekið eftir því hvernig sumt breytist þegar þú horfir ekki á það?
+        </div>
+        <button class="toggle-btn" onclick="toggleNote(this)">
+          <span>Orðagreining og athugasemdir</span><span class="arrow">▼</span>
+        </button>
+        <div class="note-body">
+          <div class="breakdown-title">Orðagreining</div>
+          <div class="word-row">
+            <div class="word-term">frá augnabliki til augnabliks</div>
+            <div class="word-desc">
+              "from moment to moment"<br>
+              <em>augnablik (nf.) → augnabliki (þgf.) → augnabliks (ef.)</em><br>
+              Fallbeygingar gefa setningunni náttúrulegan hljóm.
+            </div>
+          </div>
+          <div class="word-row">
+            <div class="word-term">breytist</div>
+            <div class="word-desc">
+              "change" <span class="tag tag-green">Nútíð</span><br>
+              <em>Ekki þátíð — „breytist" (nútíð) er rétt. Kærleysismistök að nota þátíð hér.</em>
+            </div>
+          </div>
+          <div class="note-memo">
+            „moment to moment" þýðist sem <strong>„frá augnabliki til augnabliks"</strong> — ekki „stigi af stigi".<br>
+            Í þessari sögu tákna augnablikin aðskilin tímabil, líkt og rammar í myndasögu.
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="entry-card" data-category="translation">
-      <div class="entry-header">
-        <h2>„Hvernig þýðum við þetta?" #3</h2>
-        <span class="entry-tag">Þýðing</span>
-      </div>
-      <div class="entry-body">
-        <div class="entry-section">
-          <div class="section-label">Frumtexti</div>
-          <p>The protagonist kept drawing, even when no one believed in her story.</p>
-        </div>
-        <div class="entry-section">
-          <div class="section-label">Þýðing</div>
-          <p>Söguhetjan hélt áfram að teikna, jafnvel þegar enginn trúði sögu hennar.</p>
-        </div>
-        <div class="entry-section memo">
-          <div class="section-label">Athugasemd</div>
-          <p>„believed in" — <strong>„trúði sögu hennar"</strong> fangar bæði trúna og stuðninginn.<br>
-          „even when" = <strong>„jafnvel þegar"</strong> — þetta er kjarninn í setningunni, andstæðan milli einveru og þrautseigju.</p>
-        </div>
-      </div>
-    </div>
+    </div><!-- /main-col -->
 
-    <div class="entry-card" data-category="note">
-      <div class="entry-header">
-        <h2>Uppruni orðsins „alphabet"</h2>
-        <span class="entry-tag pink">Minnisatriði</span>
+    <!-- SIDEBAR -->
+    <aside class="sidebar-col">
+      <div class="sidebar-block">
+        <h3>Flokkar</h3>
+        <a class="sidebar-link" href="grammar.html">文法ノート</a>
+        <a class="sidebar-link" href="novel.html">小説翻訳</a>
+        <a class="sidebar-link" href="studyblog.html">勉強のひとことブログ</a>
+        <a class="sidebar-link" href="dictionary.html">辞書</a>
       </div>
-      <div class="entry-body">
-        <div class="entry-section">
-          <div class="section-label">Athugasemd</div>
-          <p>Fyrstu tvær stafirnar í grískan eru <strong>α (alpha)</strong> og <strong>β (beta)</strong> — saman mynda þær orðið „alphabet".</p>
-        </div>
-      </div>
-    </div>
+    </aside>
 
-  </main>
+  </div><!-- /layout -->
 
   <footer>
     <div class="footer-logo">Norðurljós <span>Manga</span></div>
@@ -398,22 +557,17 @@
       ring.style.left=rx-18+'px'; ring.style.top=ry-18+'px';
       requestAnimationFrame(animateRing);
     })();
-    document.querySelectorAll('a,button,.entry-card').forEach(el=>{
+    document.querySelectorAll('a,button').forEach(el=>{
       el.addEventListener('mouseenter',()=>{ cursor.style.transform='scale(2)'; cursor.style.background='#7b6fa0'; ring.style.width='52px'; ring.style.height='52px'; ring.style.borderColor='rgba(123,111,160,0.35)'; });
       el.addEventListener('mouseleave',()=>{ cursor.style.transform='scale(1)'; cursor.style.background='#4ecdc4'; ring.style.width='36px'; ring.style.height='36px'; ring.style.borderColor='rgba(78,205,196,0.4)'; });
     });
 
-    // Filter
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const f = btn.dataset.filter;
-        document.querySelectorAll('.entry-card').forEach(card => {
-          card.classList.toggle('hidden', f !== 'all' && card.dataset.category !== f);
-        });
-      });
-    });
+    // Accordion
+    function toggleNote(btn) {
+      const body = btn.nextElementSibling;
+      body.classList.toggle('open');
+      btn.querySelector('.arrow').textContent = body.classList.contains('open') ? '▲' : '▼';
+    }
 
     // Reveal
     const observer = new IntersectionObserver(entries => {
@@ -421,7 +575,7 @@
         if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80);
       });
     }, { threshold: 0.05 });
-    document.querySelectorAll('.entry-card').forEach(el => observer.observe(el));
+    document.querySelectorAll('.note-card').forEach(el => observer.observe(el));
   </script>
 </body>
 </html>
