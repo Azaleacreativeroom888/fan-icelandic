@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Námsdagbók — Norðurljós Manga</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ice: #e8f0f5;
+      --midnight: #0d1b2a;
+      --aurora-green: #4ecdc4;
+      --aurora-violet: #7b6fa0;
+      --aurora-pink: #c47aa3;
+      --border: rgba(232,240,245,0.08);
+      --card-bg: rgba(232,240,245,0.03);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--midnight);
+      color: var(--ice);
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    .cursor {
+      width: 10px; height: 10px;
+      background: var(--aurora-green); border-radius: 50%;
+      position: fixed; pointer-events: none; z-index: 9999;
+      transition: transform 0.15s ease, background 0.3s ease;
+      mix-blend-mode: screen;
+    }
+    .cursor-ring {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(78,205,196,0.4); border-radius: 50%;
+      position: fixed; pointer-events: none; z-index: 9998;
+      transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease;
+    }
+
+    body::before {
+      content: ''; position: fixed; inset: 0;
+      background: radial-gradient(ellipse at 15% 0%, rgba(78,205,196,0.05) 0%, transparent 55%),
+                  radial-gradient(ellipse at 85% 100%, rgba(123,111,160,0.05) 0%, transparent 55%);
+      pointer-events: none; z-index: 0;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 28px 56px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      background: rgba(13,27,42,0.6);
+    }
+    .logo {
+      font-size: 1.3rem; font-weight: 600; letter-spacing: 0.04em;
+      color: var(--ice); text-decoration: none;
+    }
+    .logo span { color: var(--aurora-green); font-style: italic; }
+    .nav-links { display: flex; gap: 48px; list-style: none; }
+    .nav-links a {
+      font-size: 0.9rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(232,240,245,0.55); text-decoration: none; transition: color 0.3s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; bottom: -4px; left: 0;
+      width: 0; height: 1px; background: var(--aurora-green); transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--ice); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* PAGE HEADER */
+    .page-header {
+      position: relative; z-index: 10;
+      padding: 160px 56px 64px;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 6vw, 5rem); font-weight: 700;
+      letter-spacing: -0.02em; line-height: 1; margin-bottom: 10px;
+    }
+    .page-header p {
+      font-size: 1.1rem; font-style: italic; color: rgba(232,240,245,0.4);
+    }
+
+    /* MAIN */
+    main {
+      position: relative; z-index: 10;
+      max-width: 760px; margin: 0 auto;
+      padding: 56px 56px 120px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+
+    .back-link {
+      align-self: flex-start;
+      display: inline-flex; align-items: center; gap: 8px;
+      text-decoration: none;
+      font-size: 0.82rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--aurora-green);
+      margin-bottom: 32px;
+      transition: gap 0.3s ease;
+    }
+    .back-link:hover { gap: 14px; }
+
+    /* ENTRY CARD */
+    .entry-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease, background 0.3s ease;
+    }
+    .entry-card.visible { opacity: 1; transform: translateY(0); }
+    .entry-card:hover { background: rgba(232,240,245,0.055); }
+
+    .entry-header {
+      padding: 12px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(13,27,42,0.8);
+    }
+    .entry-date {
+      font-size: 0.78rem; letter-spacing: 0.22em;
+      color: var(--aurora-green);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .entry-date::before {
+      content: ''; display: inline-block;
+      width: 20px; height: 1px; background: var(--aurora-green);
+    }
+
+    .entry-body { padding: 22px 28px 26px; }
+    .entry-body p {
+      font-size: 1rem; line-height: 1.95;
+      color: rgba(232,240,245,0.72);
+    }
+    .entry-body p + p { margin-top: 0.8em; }
+    .entry-body strong { color: var(--aurora-green); font-weight: 400; }
+
+    /* DIVIDER */
+    .section-divider {
+      display: flex; align-items: center; justify-content: center;
+      height: 28px; color: rgba(232,240,245,0.18); font-size: 0.8rem;
+    }
+
+    /* FOOTER */
+    footer {
+      position: relative; z-index: 10;
+      border-top: 1px solid var(--border);
+      padding: 40px 56px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-logo { font-size: 1rem; font-weight: 600; color: rgba(232,240,245,0.35); }
+    .footer-logo span { color: var(--aurora-green); font-style: italic; }
+    .footer-nav { display: flex; gap: 28px; list-style: none; }
+    .footer-nav a {
+      font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: rgba(232,240,245,0.25); text-decoration: none; transition: color 0.3s;
+    }
+    .footer-nav a:hover { color: rgba(232,240,245,0.6); }
+    .footer-copy { font-size: 0.72rem; color: rgba(232,240,245,0.18); }
+
+    @media (max-width: 768px) {
+      nav { padding: 20px 24px; }
+      .nav-links { display: none; }
+      .page-header { padding: 120px 24px 48px; }
+      main { padding: 40px 24px 80px; }
+      .entry-header, .entry-body { padding-left: 20px; padding-right: 20px; }
+      footer { flex-direction: column; gap: 16px; text-align: center; padding: 32px 24px; }
+      .footer-nav { flex-wrap: wrap; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <nav>
+    <a href="index.html" class="logo">Norðurljós <span>Manga</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Heim</a></li>
+      <li><a href="translation.html">Þýðingaskrá</a></li>
+      <li><a href="blog.html">Blogg</a></li>
+      <li><a href="gallery.html">Gallerí</a></li>
+      <li><a href="contact.html">Hafa Samband</a></li>
+    </ul>
+  </nav>
+
+  <header class="page-header">
+    <h1>Námsdagbók</h1>
+    <p>Stutt hugleiðing úr náminu — dagleg minnisblöð</p>
+  </header>
+
+  <main>
+
+    <a class="back-link" href="translation.html">← Aftur í Þýðingaskrá</a>
+
+    <div class="entry-card">
+      <div class="entry-header">
+        <span class="entry-date">2026 · 09 · 20</span>
+      </div>
+      <div class="entry-body">
+        <p>Ég skil lexíur 1–8 í kennslubókinni nokkurn veginn núna, en eftir það verður þetta erfitt. Um leið og textinn lengist missi ég þráðinn.</p>
+      </div>
+    </div>
+
+    <div class="section-divider">•</div>
+
+    <div class="entry-card">
+      <div class="entry-header">
+        <span class="entry-date">2026 · 04 · 22</span>
+      </div>
+      <div class="entry-body">
+        <p>Það kemur í ljós að ef brandari er þýddur með of mikilli orku er honum hafnað. Hvar er þá „öryggissvæðið" í gríni? Ég er ekki viss um að það sé til — en ég vil smám saman verða betri í að láta brandarann lenda án þess að tapa broddinum.</p>
+      </div>
+    </div>
+
+    <div class="section-divider">•</div>
+
+    <div class="entry-card">
+      <div class="entry-header">
+        <span class="entry-date">2026 · 04 · 21</span>
+      </div>
+      <div class="entry-body">
+        <p>Persónulega finnst mér að <strong>「あんたなんか人間じゃない」</strong> fangist best sem <strong>„Þú ert skrímsli."</strong> — það ber sama tilfinningaþunga án þess að vera of bókstaflegt.</p>
+      </div>
+    </div>
+
+    <div class="section-divider">•</div>
+
+    <div class="entry-card">
+      <div class="entry-header">
+        <span class="entry-date">2026 · 04 · 20</span>
+      </div>
+      <div class="entry-body">
+        <p>Ég glími enn við að þýða <strong>„indeed"</strong> og <strong>„How iconic"</strong> á eðlilegan hátt. Í bili er planið einfaldlega að gera mikið af æfingaþýðingum og leggja áherslu á hraða án þess að slaka á gæðum — framfarir koma með endurtekningum.</p>
+      </div>
+    </div>
+
+    <!-- Fleiri færslur: afritaðu kortið hér að ofan -->
+
+  </main>
+
+  <footer>
+    <div class="footer-logo">Norðurljós <span>Manga</span></div>
+    <ul class="footer-nav">
+      <li><a href="index.html">Heim</a></li>
+      <li><a href="translation.html">Þýðingaskrá</a></li>
+      <li><a href="blog.html">Blogg</a></li>
+      <li><a href="gallery.html">Gallerí</a></li>
+      <li><a href="contact.html">Hafa Samband</a></li>
+    </ul>
+    <p class="footer-copy">© 2025 Norðurljós Manga</p>
+  </footer>
+
+  <script>
+    // Cursor
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('cursorRing');
+    let mx=0,my=0,rx=0,ry=0;
+    document.addEventListener('mousemove', e => {
+      mx=e.clientX; my=e.clientY;
+      cursor.style.left=mx-5+'px'; cursor.style.top=my-5+'px';
+    });
+    (function animateRing(){
+      rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+      ring.style.left=rx-18+'px'; ring.style.top=ry-18+'px';
+      requestAnimationFrame(animateRing);
+    })();
+    document.querySelectorAll('a,button,.entry-card').forEach(el=>{
+      el.addEventListener('mouseenter',()=>{ cursor.style.transform='scale(2)'; cursor.style.background='#7b6fa0'; ring.style.width='52px'; ring.style.height='52px'; ring.style.borderColor='rgba(123,111,160,0.35)'; });
+      el.addEventListener('mouseleave',()=>{ cursor.style.transform='scale(1)'; cursor.style.background='#4ecdc4'; ring.style.width='36px'; ring.style.height='36px'; ring.style.borderColor='rgba(78,205,196,0.4)'; });
+    });
+
+    // Reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80);
+      });
+    }, { threshold: 0.05 });
+    document.querySelectorAll('.entry-card').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
