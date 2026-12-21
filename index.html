@@ -39,31 +39,8 @@
       font-family: 'Noto Sans JP', sans-serif;
       font-weight: 300;
       overflow-x: hidden;
-      cursor: none;
     }
 
-    /* Custom cursor */
-    .cursor {
-      width: 10px;
-      height: 10px;
-      background: var(--aurora-green);
-      border-radius: 50%;
-      position: fixed;
-      pointer-events: none;
-      z-index: 9999;
-      transition: transform 0.15s ease, background 0.3s ease;
-      mix-blend-mode: screen;
-    }
-    .cursor-ring {
-      width: 36px;
-      height: 36px;
-      border: 1px solid rgba(78, 205, 196, 0.4);
-      border-radius: 50%;
-      position: fixed;
-      pointer-events: none;
-      z-index: 9998;
-      transition: transform 0.4s ease, width 0.3s ease, height 0.3s ease;
-    }
 
     /* ========== NOISE TEXTURE ========== */
     body::before {
@@ -408,7 +385,6 @@
       position: relative;
       overflow: hidden;
       background: rgba(232, 240, 245, 0.03);
-      cursor: none;
     }
     .manga-card:hover .card-overlay {
       opacity: 1;
@@ -781,12 +757,46 @@
       .footer-nav { flex-wrap: wrap; justify-content: center; }
       .scroll-indicator { display: none; }
     }
+      /* HAMBURGER MENU */
+    .nav-toggle {
+      display: none;
+      flex-direction: column; justify-content: center; align-items: center; gap: 6px;
+      width: 44px; height: 44px;
+      background: none;
+      border: 1px solid rgba(232,240,245,0.15);
+      cursor: pointer;
+      transition: border-color 0.3s ease;
+    }
+    .nav-toggle:hover { border-color: #4ecdc4; }
+    .nav-toggle span {
+      display: block; width: 20px; height: 1px; background: #e8f0f5;
+      transition: transform 0.3s ease, opacity 0.3s ease, background 0.3s ease;
+    }
+    .nav-toggle.open span { background: #4ecdc4; }
+    .nav-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-toggle.open span:nth-child(2) { opacity: 0; }
+    .nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    @media (max-width: 900px) {
+      .nav-toggle { display: flex; }
+      nav .nav-links {
+        display: none;
+        position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; gap: 0;
+        background: rgba(13,27,42,0.97);
+        backdrop-filter: blur(16px);
+        border-bottom: 1px solid rgba(232,240,245,0.08);
+      }
+      nav .nav-links.open { display: flex; }
+      nav .nav-links li { border-top: 1px solid rgba(232,240,245,0.06); }
+      nav .nav-links a { display: block; padding: 18px 24px; font-size: 0.95rem; }
+      nav .nav-links a::after { display: none; }
+      nav .nav-links a.active { color: #4ecdc4; }
+    }
   </style>
 </head>
 <body>
 
-  <div class="cursor" id="cursor"></div>
-  <div class="cursor-ring" id="cursorRing"></div>
 
   <div class="aurora-bg">
     <div class="aurora-layer"></div>
@@ -795,13 +805,14 @@
   <!-- ========== NAV ========== -->
   <nav>
     <a href="index.html" class="logo">Norðurljós <span>Manga</span></a>
-    <ul class="nav-links">
+    <ul class="nav-links" id="navLinks">
       <li><a href="index.html">Heim</a></li>
       <li><a href="translation.html">Þýðingaskrá</a></li>
       <li><a href="blog.html">Blogg</a></li>
       <li><a href="gallery.html">Gallerí</a></li>
       <li><a href="contact.html">Hafa Samband</a></li>
     </ul>
+    <button class="nav-toggle" id="navToggle" aria-label="Valmynd" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
     
   </nav>
 
@@ -1032,43 +1043,6 @@
   </footer>
 
   <script>
-    // Custom cursor
-    const cursor = document.getElementById('cursor');
-    const ring = document.getElementById('cursorRing');
-    let mx = 0, my = 0, rx = 0, ry = 0;
-
-    document.addEventListener('mousemove', e => {
-      mx = e.clientX;
-      my = e.clientY;
-      cursor.style.left = mx - 5 + 'px';
-      cursor.style.top  = my - 5 + 'px';
-    });
-
-    function animateRing() {
-      rx += (mx - rx) * 0.12;
-      ry += (my - ry) * 0.12;
-      ring.style.left = rx - 18 + 'px';
-      ring.style.top  = ry - 18 + 'px';
-      requestAnimationFrame(animateRing);
-    }
-    animateRing();
-
-    document.querySelectorAll('a, button, .manga-card, .news-item').forEach(el => {
-      el.addEventListener('mouseenter', () => {
-        cursor.style.transform = 'scale(2)';
-        cursor.style.background = '#7b6fa0';
-        ring.style.width = '52px';
-        ring.style.height = '52px';
-        ring.style.borderColor = 'rgba(123,111,160,0.3)';
-      });
-      el.addEventListener('mouseleave', () => {
-        cursor.style.transform = 'scale(1)';
-        cursor.style.background = '#4ecdc4';
-        ring.style.width = '36px';
-        ring.style.height = '36px';
-        ring.style.borderColor = 'rgba(78,205,196,0.4)';
-      });
-    });
 
     // Intersection Observer for reveal
     const reveals = document.querySelectorAll('.reveal');
@@ -1080,6 +1054,23 @@
       });
     }, { threshold: 0.1 });
     reveals.forEach(el => observer.observe(el));
+  </script>
+  <script>
+    // Hamburger menu
+    (function () {
+      const toggle = document.getElementById('navToggle');
+      const links  = document.getElementById('navLinks');
+      if (!toggle || !links) return;
+      function setOpen(open) {
+        toggle.classList.toggle('open', open);
+        links.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', open);
+      }
+      toggle.addEventListener('click', () => setOpen(!links.classList.contains('open')));
+      links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setOpen(false)));
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+      window.addEventListener('resize', () => { if (window.innerWidth > 900) setOpen(false); });
+    })();
   </script>
 </body>
 </html>
